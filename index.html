@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Регистрация</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111);min-height:100vh}
+.screen{display:none;min-height:100vh;padding:20px;flex-direction:column}
+.screen.active{display:flex}
+#welcome{align-items:center}
+#welcome .top{flex:0 0 38vh}
+#welcome h1{font-size:30px;text-align:center;margin-top:calc(38vh - 20px);position:absolute;left:0;right:0;transform:translateY(-100%)}
+#welcome .spacer{flex:1}
+.btn{width:100%;max-width:420px;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:600;background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff);cursor:pointer;margin:6px auto;display:block}
+.btn.sec{background:rgba(128,128,128,.18);color:inherit}
+.btn.red{background:#e5484d;color:#fff;width:auto;padding:8px 12px;font-size:14px;margin:0}
+.btn:disabled{opacity:.5}
+h2{margin:50px 0 14px;text-align:center}
+.center{align-items:center;text-align:center}
+.ava{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#8884;display:flex;align-items:center;justify-content:center;font-size:44px;margin:60px auto 16px}
+.card{background:rgba(128,128,128,.12);border-radius:14px;padding:12px 14px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card small{opacity:.65;display:block;margin-top:2px}
+.free{color:#2ea043}.busy{color:#e5484d}
+#adminBtn{position:fixed;top:10px;right:10px;display:none;padding:8px 12px;border:0;border-radius:10px;background:rgba(128,128,128,.25);color:inherit;font-size:14px;z-index:9}
+.wrap{width:100%;max-width:520px;margin:0 auto}
+h3{margin:18px 0 6px}
+</style>
+</head>
+<body>
+<button id="adminBtn" onclick="openAdmin()">🔐 Админ</button>
+
+<div id="welcome" class="screen">
+  <h1>Добро Пожаловать</h1>
+  <div class="spacer"></div>
+  <button class="btn" onclick="show('city')">Регистрация</button>
+</div>
+
+<div id="city" class="screen"><div class="wrap">
+  <h2>Выбери город</h2>
+  <button class="btn" id="cityBtn" onclick="openRoles()"></button>
+  <button class="btn sec" onclick="show('welcome')">Назад</button>
+</div></div>
+
+<div id="roles" class="screen"><div class="wrap">
+  <h2>Свободные роли</h2>
+  <div id="rolesList"></div>
+  <button class="btn sec" onclick="show('city')">Назад</button>
+</div></div>
+
+<div id="profile" class="screen center"><div class="wrap">
+  <div id="pAva" class="ava"></div>
+  <h2 style="margin:0 0 6px" id="pName"></h2>
+  <div id="pUser" style="opacity:.7"></div>
+  <div class="card" style="margin-top:20px;justify-content:center"><b id="pRole"></b></div>
+</div></div>
+
+<div id="admin" class="screen"><div class="wrap">
+  <h2>Админ-панель</h2>
+  <button class="btn sec" onclick="loadAdmin()">🔄 Обновить</button>
+  <h3>Роли</h3><div id="aRoles"></div>
+  <h3>Недавно заняли</h3><div id="aRecent"></div>
+  <button class="btn sec" onclick="back()">Назад</button>
+</div></div>
+
+<script>
+const C = CONFIG, tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+let u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (!u) { // тест вне Telegram
+  let id = localStorage.getItem('tid') || String(Math.floor(Math.random()*1e9));
+  localStorage.setItem('tid', id);
+  u = { id: Number(id), first_name: 'Тест', username: 'test' };
+}
+const isAdmin = C.ADMIN_IDS.includes(u.id);
+const base = C.DB_URL.replace(/\/$/, '') + '/bravl/claims';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roleName = id => (C.ROLES.find(r => r.id === id) || {name: id}).name;
+let prev = 'welcome', timer;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  clearInterval(timer);
+}
+async function getClaims() { const r = await fetch(base + '.json'); return (await r.json()) || {}; }
+function myClaim(cl) { return Object.entries(cl).find(([, v]) => v.userId === u.id); }
+
+async function claim(roleId) {
+  const url = `${base}/${roleId}.json`;
+  const g = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+  const etag = g.headers.get('ETag');
+  if ((await g.json()) !== null) return false;
+  const data = { userId: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '),
+    username: u.username || '', photo: u.photo_url || '', time: Date.now() };
+  const h = etag ? { 'if-match': etag } : {};
+  const p = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify(data) });
+  return p.ok;
+}
+
+async function init() {
+  $('cityBtn').textContent = C.CITY_NAME;
+  if (isAdmin) $('adminBtn').style.display = 'block';
+  try {
+    const cl = await getClaims(), m = myClaim(cl);
+    if (m) return showProfile(m[0], m[1]);
+  } catch (e) {}
+  show('welcome');
+}
+
+async function openRoles() {
+  show('roles');
+  $('rolesList').innerHTML = '<div class="card">Загрузка…</div>';
+  const cl = await getClaims();
+  const free = C.ROLES.filter(r => !cl[r.id]);
+  $('rolesList').innerHTML = free.length ? '' : '<div class="card">Свободных ролей нет</div>';
+  free.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = r.name;
+    b.onclick = async () => {
+      b.disabled = true;
+      if (await claim(r.id)) {
+        const c = await getClaims(); const m = myClaim(c);
+        m ? showProfile(m[0], m[1]) : init();
+      } else { alert('Роль уже занята'); openRoles(); }
+    };
+    $('rolesList').appendChild(b);
+  });
+}
+
+function showProfile(roleId, d) {
+  $('pAva').innerHTML = d.photo ? `<img class="ava" style="margin:0" src="${esc(d.photo)}">` : esc((d.name || '?')[0]);
+  $('pAva').style.background = d.photo ? 'none' : '';
+  $('pName').textContent = d.name;
+  $('pUser').textContent = d.username ? '@' + d.username : '';
+  $('pRole').textContent = '🎭 ' + roleName(roleId);
+  show('profile');
+  // если админ снял роль — вернуть на регистрацию
+  timer = setInterval(async () => {
+    try { if (!myClaim(await getClaims())) { clearInterval(timer); show('welcome'); } } catch (e) {}
+  }, 8000);
+}
+
+function openAdmin() {
+  prev = document.querySelector('.screen.active').id;
+  show('admin'); loadAdmin();
+  timer = setInterval(loadAdmin, 10000);
+}
+function back() { clearInterval(timer); init(); }
+
+async function loadAdmin() {
+  const cl = await getClaims();
+  $('aRoles').innerHTML = '';
+  const ids = [...new Set([...C.ROLES.map(r => r.id), ...Object.keys(cl)])];
+  ids.forEach(id => {
+    const d = cl[id], div = document.createElement('div'); div.className = 'card';
+    div.innerHTML = `<div><b>${esc(roleName(id))}</b><small>${d
+      ? `<span class="busy">занято</span> — ${esc(d.name)} ${d.username ? '@' + esc(d.username) : ''}`
+      : '<span class="free">свободно</span>'}</small></div>`;
+    if (d) {
+      const b = document.createElement('button'); b.className = 'btn red'; b.textContent = 'Убрать';
+      b.onclick = async () => {
+        if (!confirm('Убрать ' + d.name + ' с роли?')) return;
+        await fetch(`${base}/${id}.json`, { method: 'DELETE' }); loadAdmin();
+      };
+      div.appendChild(b);
+    }
+    $('aRoles').appendChild(div);
+  });
+  const rec = Object.entries(cl).sort((a, b) => b[1].time - a[1].time);
+  $('aRecent').innerHTML = rec.length ? rec.map(([id, d]) =>
+    `<div class="card"><div><b>${esc(d.name)}</b> → ${esc(roleName(id))}<small>${new Date(d.time).toLocaleString('ru-RU')}</small></div></div>`
+  ).join('') : '<div class="card">Пока никого</div>';
+}
+
+init();
+</script>
+</body>
+</html>
