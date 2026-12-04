@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Регистрация</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#1a1f27;--card:#222a35;--line:#2e3744;--dim:#8391a3;--blue:#3b9ef5;--red:#ff5c5c;--green:#58d36a;--amber:#ffb84d;--f:'Nunito',-apple-system,system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--slide:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100vh;background:var(--bg);color:#fff;font-family:var(--f);font-weight:600;overflow-x:hidden;overscroll-behavior-x:none}
+.screen{display:none;min-height:100vh;padding:0 16px calc(24px + env(safe-area-inset-bottom));flex-direction:column;background:transparent;transform-origin:50% 40%}
+.screen.active{display:flex;position:relative;z-index:2;animation:pgIn 1.05s var(--ease) .12s backwards}
+.screen.active.first{animation:fadeIn .9s var(--ease) .3s backwards}
+.screen.out{display:flex;position:fixed;left:0;right:0;top:calc(var(--sy,0px)*-1);z-index:1;pointer-events:none;animation:pgOut .7s cubic-bezier(.55,0,.8,.4) forwards}
+.wrap{width:100%;max-width:480px;margin:0 auto}
+.back{display:inline-block;margin:16px 0 0 4px;color:var(--blue);font-size:17px;font-weight:700;cursor:pointer}
+.inTg .back{display:none}
+
+@keyframes pgIn{from{opacity:0;filter:blur(14px);transform:perspective(1200px) translate3d(calc(var(--dx,.4)*-44vw),calc(var(--dy,0)*9vh),-240px) rotateY(calc(var(--dx,.4)*16deg))}}
+@keyframes pgOut{to{opacity:0;filter:blur(14px);transform:perspective(1200px) translate3d(calc(var(--dx,.4)*44vw),calc(var(--dy,0)*-9vh),140px) rotateY(calc(var(--dx,.4)*-16deg))}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(8px)}}
+@keyframes word{from{opacity:0;transform:translateY(.6em) scale(.96);filter:blur(12px)}}
+@keyframes popR{from{opacity:0;transform:scale(.4) rotate(-12deg)}}
+@keyframes cubeIn{from{opacity:0;transform:translateY(46px) scale(.5)}}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes shad{50%{transform:scaleX(.78);opacity:.55}}
+@keyframes glow{50%{transform:scale(1.18);opacity:.6}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes flash{from{opacity:0;transform:translateY(-5px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+@keyframes sweep{to{transform:translateX(100%)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+.rv{animation:rise .85s var(--ease) backwards;animation-delay:calc(var(--i,0)*90ms + 380ms)}
+.w{display:inline-block;animation:word .95s var(--ease) backwards;animation-delay:calc(var(--i,0)*140ms + 520ms)}
+.sr{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .75s var(--ease),transform .75s var(--ease),filter .75s var(--ease)}
+.sr.in{opacity:1;transform:none;filter:none}
+.shake{animation:shake .45s}
+
+.hero{text-align:center;margin-top:26px}
+.hero h1{font-size:30px;font-weight:800;line-height:1.15}
+.hero .sub{color:var(--dim);font-size:16px;margin-top:10px;line-height:1.45}
+.sec{font-size:25px;font-weight:800;margin:30px 6px 12px}
+
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:480px;margin:12px auto 0;height:52px;border:0;border-radius:14px;background:#3a8fe0;color:#fff;font-family:var(--f);font-size:17px;font-weight:800;cursor:pointer;transition:transform .25s var(--spring),opacity .2s,background .35s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--blue)}
+.btn.danger{background:var(--red)}
+.btn.load,.btn.good,.btn.bad{pointer-events:none}
+.btn.load{background:#2f78bd}
+.btn.load::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.2) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 1.2s linear infinite}
+.btn.good{background:#3fb558}
+.btn.bad{background:var(--red)}
+.btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.btn svg path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .45s var(--ease) .05s forwards}
+.sp{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 16px;position:relative}
+.row.tap{cursor:pointer}
+.row.tap:active{background:rgba(255,255,255,.06)}
+.row.off{pointer-events:none}
+.row.off>*{opacity:.45}
+.list>.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+.av{position:relative;width:54px;height:54px;border-radius:13px;flex-shrink:0;background:var(--line);overflow:hidden}
+.av .mh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{display:block;color:var(--dim);font-size:15px;margin-top:2px;line-height:1.35}
+.chev{width:9px;height:9px;border-top:2.5px solid #5b6878;border-right:2.5px solid #5b6878;transform:rotate(45deg);flex-shrink:0;margin:0 4px}
+.xp{min-width:36px;padding:4px 11px;border-radius:10px;background:rgba(88,211,106,.14);color:var(--green);font-size:16px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.empty{padding:22px 16px;text-align:center;color:var(--dim);font-size:15px}
+
+.spot{width:230px;height:230px;flex-shrink:0;touch-action:none;cursor:grab}
+.spot.sm{width:150px;height:150px;touch-action:auto;cursor:default}
+
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:7vh}
+#welcome h1{font-size:34px;font-weight:800;margin-top:8px}
+#welcome p{color:var(--dim);font-size:17px;margin-top:12px;line-height:1.45;max-width:290px}
+
+.field{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:12px 16px;transition:box-shadow .25s}
+.field:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.fh{width:46px;height:46px;flex-shrink:0;position:relative}
+.fh canvas{position:absolute;inset:0;width:46px;height:46px}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-family:var(--f);font-weight:700;font-size:21px;padding:8px 0}
+input::placeholder{color:#5b6878}
+.hint{color:var(--dim);font-size:14px;line-height:1.5;margin:12px 8px 0}
+.err{color:var(--red);font-size:14px;font-weight:700;margin:12px 8px 0;min-height:18px}
+.err.flash{animation:flash .4s var(--ease)}
+.wrap.col{flex:1;display:flex;flex-direction:column}
+.wrap.col>.back{align-self:flex-start}
+.foot{margin-top:auto;padding-top:24px}
+#nope .ic{position:relative;width:96px;height:96px;border-radius:50%;background:rgba(255,92,92,.13);display:flex;align-items:center;justify-content:center;animation:popR .8s var(--spring) backwards .2s}
+#nope .ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--red);opacity:0;animation:ring 1.4s var(--ease) .6s both}
+#nope .ic svg{width:44px;height:44px;fill:none;stroke:var(--red);stroke-width:2.8;stroke-linecap:round}
+#nope .ic path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s var(--ease) .75s forwards}
+#nope.warn .ic{background:rgba(255,184,77,.13)}
+#nope.warn .ic::after{border-color:var(--amber)}
+#nope.warn .ic svg{stroke:var(--amber)}
+#nope h1{font-size:30px;font-weight:800;margin-top:24px}
+#nope p{color:var(--dim);font-size:16px;margin-top:12px;line-height:1.5;max-width:290px}
+
+#pAvWrap{position:relative;width:112px;height:112px;margin:0 auto}
+#pAvWrap:empty{display:none}
+#pAvWrap::after{content:"";position:absolute;inset:0;border-radius:24px;border:3px solid var(--green);opacity:0;animation:ring 1.5s var(--ease) .7s both;pointer-events:none}
+.pava{display:block;width:112px;height:112px;border-radius:24px;object-fit:cover;background:var(--line);animation:popR .9s var(--spring) backwards .2s}
+.pava.px{image-rendering:pixelated}
+.info .row{justify-content:space-between;padding:15px 16px;font-size:17px}
+.info .row+.row::before{left:16px}
+.info .val{color:var(--dim);text-align:right;display:flex;align-items:center;gap:9px;min-width:0;word-break:break-word}
+.info .val img{width:26px;height:26px;border-radius:5px;image-rendering:pixelated}
+.info .val.w{color:#fff}
+.ok{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--green);font-size:15px;font-weight:700;margin-top:18px}
+.ok svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ok circle{stroke-dasharray:63;stroke-dashoffset:63;animation:draw .8s var(--ease) 1s forwards}
+.ok path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw .5s var(--ease) 1.6s forwards}
+
+.msg{align-items:center;justify-content:center;text-align:center}
+.msg h1{font-size:30px;font-weight:800;line-height:1.15}
+.msg p{color:var(--dim);font-size:16px;margin-top:12px;line-height:1.5;max-width:280px}
+#banned h1{color:var(--red)}
+#closed h1{color:var(--amber);margin-top:14px}
+
+#adminBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;display:none;z-index:9;padding:8px 15px;border:0;border-radius:20px;background:var(--card);color:var(--blue);font-family:var(--f);font-size:15px;font-weight:800}
+.sw{width:51px;height:31px;border-radius:16px;background:#3a4452;position:relative;flex-shrink:0;transition:background .3s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .4s var(--spring);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.sw.on{background:var(--red)}
+.sw.on::after{left:22px}
+.stats{padding:16px}
+.stats .nums{display:flex;justify-content:space-around;text-align:center}
+.stats b{display:block;font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats small{color:var(--dim);font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#4aa81a,#8ae04a);transition:width 1s var(--ease)}
+.xpl{color:var(--dim);font-size:13px;text-align:center;margin-top:8px}
+.blk+.blk{border-top:1px solid var(--line)}
+.blk .row{padding:12px 16px}
+.blk .t b{white-space:normal;line-height:1.25}
+.st{font-size:13px;font-weight:800;color:var(--dim);flex-shrink:0}
+.st.free{color:var(--green)}
+.acts{display:flex;border-top:1px solid var(--line)}
+.acts button{flex:1;padding:13px 0;background:none;border:0;font-family:var(--f);font-size:16px;font-weight:700;color:var(--blue);cursor:pointer}
+.acts button+button{border-left:1px solid var(--line)}
+.acts button.r{color:var(--red)}
+.acts button:active{background:rgba(255,255,255,.05)}
+
+.sheet{position:fixed;inset:0;z-index:40;visibility:hidden;pointer-events:none;transition:visibility 0s .55s}
+.sheet.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.scrim{position:absolute;inset:0;background:rgba(5,8,12,.64);opacity:0;transition:opacity .45s var(--ease);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet.open .scrim{opacity:1}
+.pn{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#262e3b;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .6s var(--ease);box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+.sheet.open .pn{transform:none}
+.sheet.open .pn>*{animation:rise .65s var(--ease) backwards;animation-delay:calc(var(--k,0)*55ms + 130ms)}
+.grab{width:38px;height:5px;border-radius:3px;background:#3d4757;margin:0 auto 14px}
+.shhead{display:block;width:76px;height:76px;margin:6px auto 14px;border-radius:18px;image-rendering:pixelated;background:var(--line)}
+.pn h2{font-size:24px;font-weight:800;text-align:center}
+.pn p{color:var(--dim);font-size:16px;line-height:1.45;text-align:center;margin:10px 6px 16px}
+.pn .list{background:#1b222b}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,90px);padding:13px 20px;background:#313c4b;font-weight:700;font-size:15px;border-radius:14px;opacity:0;transition:transform .55s var(--spring),opacity .3s;z-index:60;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<script src="scene.js"></script>
+<button id="adminBtn" onclick="openAdmin()">Админ</button>
+<div id="toast" class="toast"></div>
+
+<div id="welcome" class="screen">
+  <div class="mid">
+    <div class="spot" data-spot data-drag></div>
+    <h1><span class="w" style="--i:0">Добро</span> <span class="w" style="--i:1">Пожаловать</span></h1>
+    <p class="rv" style="--i:4">Выбери город, укажи ник в Minecraft и займи свободную роль</p>
+  </div>
+  <button class="btn rv" style="--i:5" onclick="tap();openCities()">Регистрация</button>
+</div>
+
+<div id="city" class="screen"><div class="wrap">
+  <a class="back" onclick="show('welcome')">‹ Назад</a>
+  <div class="hero"><h1 class="rv" style="--i:1">Выбери город</h1><p class="sub rv" style="--i:2">Где ты хочешь играть?</p></div>
+  <div class="sec" data-sr>Города</div>
+  <div class="list" id="cityList"></div>
+</div></div>
+
+<div id="nick" class="screen"><div class="wrap col">
+  <a class="back" onclick="openCities()">‹ Назад</a>
+  <div class="hero"><h1 class="rv" style="--i:1">Ник в Minecraft</h1><p class="sub rv" style="--i:2" id="nickSub"></p></div>
+  <div class="sec" data-sr>Игровой ник</div>
+  <div class="rv" style="--i:3">
+    <div class="field" id="nickField">
+      <div class="fh"><canvas id="fhCube" width="138" height="138"></canvas></div>
+      <input id="nickIn" maxlength="22" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gamertag">
+    </div>
+  </div>
+  <div class="err" id="nickErr"></div>
+  <div class="hint rv" style="--i:4">Твой ник Bedrock (Xbox)</div>
+  <div class="foot"><button class="btn rv" style="--i:5" id="nickBtn" onclick="checkNick()"><span>Продолжить</span></button></div>
+</div></div>
+
+<div id="nope" class="screen">
+  <div class="mid">
+    <div class="ic"><svg viewBox="0 0 24 24" id="npIc"></svg></div>
+    <h1 class="rv" style="--i:1" id="npT"></h1>
+    <p class="rv" style="--i:2" id="npP"></p>
+    <p class="rv" style="--i:2;font-size:11px;opacity:.55;word-break:break-all;margin-top:14px" id="npD"></p>
+  </div>
+  <button class="btn rv" style="--i:3" id="npBtn" onclick="retryNick()"></button>
+  <button class="btn ghost rv" style="--i:4;display:none" id="npSkip" onclick="skipNick()"><span>Мой ник верный — продолжить</span></button>
+</div>
+
+<div id="roles" class="screen"><div class="wrap">
+  <a class="back" onclick="show('nick')">‹ Назад</a>
+  <div class="hero"><h1 class="rv" style="--i:1">Выбери роль</h1><p class="sub rv" style="--i:2" id="rolesSub"></p></div>
+  <div class="sec" data-sr>Свободные роли</div>
+  <div class="list" id="rolesList"></div>
+</div></div>
+
+<div id="profile" class="screen"><div class="wrap">
+  <div class="hero" style="margin-top:50px">
+    <div id="pAvWrap"></div>
+    <h1 class="rv" style="--i:1;margin-top:18px" id="pName"></h1>
+    <p class="sub rv" style="--i:2" id="pUser"></p>
+  </div>
+  <div class="sec" data-sr>Профиль</div>
+  <div class="list info">
+    <div class="row" data-sr><span>Ник Minecraft</span><span class="val w"><img id="pHead" alt=""><span id="pNick"></span></span></div>
+    <div class="row" data-sr><span>Роль</span><span class="val w" id="pRole"></span></div>
+    <div class="row" data-sr><span>Город</span><span class="val" id="pCity"></span></div>
+    <div class="row" data-sr><span>Дата регистрации</span><span class="val" id="pDate"></span></div>
+    <div class="row" data-sr><span>Telegram ID</span><span class="val" id="pId"></span></div>
+  </div>
+  <div class="ok rv" style="--i:6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>Регистрация подтверждена</div>
+</div></div>
+
+<div id="banned" class="screen msg">
+  <h1 class="rv">Доступ закрыт</h1>
+  <p class="rv" style="--i:1">Ты заблокирован администратором. Регистрация недоступна.</p>
+</div>
+
+<div id="closed" class="screen msg">
+  <div class="spot sm" data-spot></div>
+  <h1 class="rv" style="--i:1" id="clT"></h1>
+  <p class="rv" style="--i:2" id="clP"></p>
+</div>
+
+<div id="admin" class="screen"><div class="wrap">
+  <a class="back" onclick="adminBack()">‹ Назад</a>
+  <div class="hero"><h1 class="rv">Админ-панель</h1><p class="sub rv" style="--i:1" id="aUpd"></p></div>
+
+  <div class="sec" data-sr>Режимы</div>
+  <div class="list">
+    <div class="row tap" data-sr onclick="toggleMode('maintenance')"><div class="t"><b>Тех-работы</b><small id="mmSub">Выключено</small></div><div class="sw" id="swM"></div></div>
+    <div class="row tap" data-sr onclick="toggleMode('wipe')"><div class="t"><b>Вайп</b><small id="mwSub">Выключено</small></div><div class="sw" id="swW"></div></div>
+  </div>
+
+  <div class="sec" data-sr>Сводка</div>
+  <div class="list stats">
+    <div class="nums">
+      <div><b id="sBusy">0</b><small>Занято</small></div>
+      <div><b id="sFree" style="color:var(--green)">0</b><small>Свободно</small></div>
+      <div><b id="sBan" style="color:var(--red)">0</b><small>В бане</small></div>
+    </div>
+    <div class="bar"><i id="sBar" style="width:0"></i></div>
+    <div class="xpl" id="sTxt"></div>
+  </div>
+  <div id="aCities"></div>
+  <div class="sec" data-sr>Недавно заняли</div><div class="list" id="aRecent"></div>
+  <div class="sec" data-sr>Бан-лист</div><div class="list" id="aBans"></div>
+  <button class="btn" onclick="loadAdmin()">Обновить</button>
+</div></div>
+
+<div id="sheet" class="sheet">
+  <div class="scrim" onclick="sheetAnswer(false)"></div>
+  <div class="pn" id="sheetPanel">
+    <div class="grab"></div>
+    <img id="shHead" class="shhead" alt="">
+    <h2 id="shT"></h2>
+    <p id="shP"></p>
+    <div class="list info" id="shRows"></div>
+    <button class="btn" id="shOk" onclick="sheetAnswer(true)"></button>
+    <button class="btn ghost" id="shNo" onclick="sheetAnswer(false)">Отмена</button>
+  </div>
+</div>
+
+<script>
+const C = CONFIG, CITIES = C.CITIES, tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#1a1f27'); tg.setBackgroundColor('#1a1f27'); } catch (e) {} if (tg.initData) document.body.classList.add('inTg'); }
+let u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (!u) {
+  const id = localStorage.getItem('tid') || String(Math.floor(Math.random() * 1e9));
+  localStorage.setItem('tid', id);
+  u = { id: Number(id), first_name: 'Тест', username: 'test' };
+}
+const isAdmin = C.ADMIN_IDS.includes(u.id);
+const DB = C.DB_URL.replace(/\/$/, '') + '/bravl';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const K = (c, r) => c.id + '__' + r.id;
+const fmt = t => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return 'только что'; if (m < 60) return m + ' мин назад'; const h = Math.floor(m / 60); return h < 24 ? h + ' ч назад' : Math.floor(h / 24) + ' дн назад'; };
+const NICK_RE = /^[\w ]{2,16}(#\d{1,6})?$/;
+const NK = n => encodeURIComponent(n.toLowerCase());
+let timer, nick = '', city = null, prevT, bbH = null, modes = { maintenance: false, wipe: false };
+const tap = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2600); }
+
+const av = (mc, cls = '') => mc ? `<div class="av ${cls}"><img class="mh" src="${mcImg(mc)}" alt="" onerror="this.parentNode.remove()"></div>` : '';
+
+const R = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(11);
+const pick = a => a[Math.floor(R() * a.length)];
+const fill = (n, f) => Array.from({ length: n }, f);
+const GRASS = ['#3f7d25', '#478a2b', '#51952f', '#5ca235', '#69b03e', '#78bd4b'];
+const DIRT = ['#5b3a22', '#6c4629', '#7d5230', '#8f6039', '#a26e42', '#b57d4d'];
+const PEBBLE = ['#7c7c7c', '#8c8c8c', '#696969'];
+const STONE = ['#8a8a8a', '#7f7f7f', '#949494', '#767676'];
+const WT = [1, 2, 4, 4, 2, 1];
+const wp = c => { let r = R() * 14, i = 0; while (r > WT[i] && i < 5) r -= WT[i++]; return c[i]; };
+const soil = () => R() < .04 ? pick(PEBBLE) : wp(DIRT);
+const topG = fill(256, () => wp(GRASS));
+const dirtG = fill(256, soil);
+const depth = fill(16, () => 2 + (R() < .6) + (R() < .35) + (R() < .15));
+const sideG = fill(256, (_, i) => (i >> 4) < depth[i & 15] ? wp(GRASS) : soil());
+const ore = sp => fill(256, () => R() < .2 ? pick(sp) : pick(STONE));
+const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); return `rgb(${Math.round((n >> 16 & 255) * f)},${Math.round((n >> 8 & 255) * f)},${Math.round((n & 255) * f)})`; };
+function tex(grid, f) {
+  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  grid.forEach((col, i) => { g.fillStyle = shade(col, f); g.fillRect(i % 16, (i / 16) | 0, 1, 1); });
+  return c;
+}
+const block = (t, s = t) => ({ top: tex(t, 1), left: tex(s, .82), right: tex(s, .62) });
+let GRASS_B = block(topG, sideG);
+const SPRITES = [GRASS_B, block(dirtG), block(ore(['#4de1d2', '#a4f5ee'])), block(ore(['#f2c94c', '#ffe27a'])), block(ore(['#3ddc84', '#9af2bc'])), block(ore(['#e04545', '#ff9a9a']))];
+
+function drawCube(cv, T = GRASS_B) {
+  const W = cv.width, H = cv.height, g = cv.getContext('2d');
+  const k = Math.min(W / 1.732, H / 2) * .94, c = .866 * k, s = .5 * k, X = W / 2, Y = (H - 2 * k) / 2;
+  const hex = () => { g.beginPath(); g.moveTo(X, Y); g.lineTo(X + c, Y + s); g.lineTo(X + c, Y + s + k); g.lineTo(X, Y + 2 * k); g.lineTo(X - c, Y + s + k); g.lineTo(X - c, Y + s); g.closePath(); };
+  g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+  hex(); g.fillStyle = '#4a321f'; g.fill();
+  g.setTransform(c / 16, s / 16, 0, k / 16, X - c, Y + s); g.drawImage(T.left, 0, 0);
+  g.setTransform(c / 16, -s / 16, 0, k / 16, X, Y + 2 * s); g.drawImage(T.right, 0, 0);
+  g.setTransform(c / 16, s / 16, -c / 16, s / 16, X, Y); g.drawImage(T.top, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.lineJoin = 'round'; g.lineWidth = Math.max(1, W / 70);
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(X - c, Y + s); g.lineTo(X, Y + 2 * s); g.lineTo(X + c, Y + s); g.moveTo(X, Y + 2 * s); g.lineTo(X, Y + 2 * k); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = Math.max(1.5, W / 50); hex(); g.stroke();
+}
+let CUBE = '';
+const mcImg = () => CUBE;
+function setCube() { drawCube($('fhCube')); const c = document.createElement('canvas'); c.width = c.height = 128; drawCube(c); CUBE = c.toDataURL(); SPRITES[0] = GRASS_B; }
+setCube();
+Scene.atlas.then(img => {
+  const q = (y, f) => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, y, 256, 256, 0, 0, 16, 16); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,' + (1 - f) + ')'; g.fillRect(0, 0, 16, 16); return c; };
+  GRASS_B = { top: q(0, 1), left: q(256, .82), right: q(256, .62) }; setCube();
+}).catch(() => {});
+
+let anim = true;
+const io = new IntersectionObserver(es => {
+  let k = 0;
+  es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach(e => {
+    e.target.style.transitionDelay = (k++ * 65) + 'ms'; e.target.classList.add('in'); io.unobserve(e.target);
+  });
+}, { threshold: .05 });
+function sr(el) {
+  if (!anim) return el;
+  el.classList.remove('in'); el.classList.add('sr'); io.observe(el);
+  return el;
+}
+document.querySelectorAll('[data-sr]').forEach(sr);
+
+function countTo(el, to, ms = 1000) {
+  const from = +el.dataset.v || 0; el.dataset.v = to;
+  cancelAnimationFrame(el._r);
+  if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4))); if (p < 1) el._r = requestAnimationFrame(step); };
+  el._r = requestAnimationFrame(step);
+}
+
+function burst() {
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight, cv = document.createElement('canvas');
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.imageSmoothingEnabled = false;
+  const sp = SPRITES.map(T => { const c = document.createElement('canvas'); c.width = c.height = 64; drawCube(c, T); return c; });
+  const ox = W / 2, oy = H * .3;
+  const ps = fill(44, () => { const a = -Math.PI * (.08 + Math.random() * .84), v = 8 + Math.random() * 8; return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * .35, s: 22 + Math.random() * 26, c: pick(sp) }; });
+  const t0 = performance.now(); let last = t0;
+  (function f(now) {
+    const t = now - t0, dt = Math.min(2, (now - last) / 16.67); last = now;
+    g.clearRect(0, 0, W, H);
+    if (t < 700) {
+      const k = t / 700, gr = g.createRadialGradient(ox, oy, 0, ox, oy, 60 + k * 220);
+      gr.addColorStop(0, `rgba(140,255,110,${.5 * (1 - k)})`); gr.addColorStop(1, 'rgba(140,255,110,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = `rgba(160,255,130,${.8 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.arc(ox, oy, 20 + k * 170, 0, 7); g.stroke();
+    }
+    ps.forEach(p => {
+      p.vy += .42 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .995; p.r += p.vr * dt;
+      g.save(); g.globalAlpha = Math.max(0, Math.min(1, (2600 - t) / 500)); g.translate(p.x, p.y); g.rotate(p.r);
+      g.drawImage(p.c, -p.s / 2, -p.s / 2, p.s, p.s); g.restore();
+    });
+    if (t < 2600) requestAnimationFrame(f); else cv.remove();
+  })(t0);
+}
+
+let askRes = null, askKeep = false, askBusy = '';
+function askSheet(o) {
+  return new Promise(res => {
+    $('shT').textContent = o.title; $('shP').textContent = o.text || '';
+    const hd = $('shHead');
+    if (o.head) { hd.onerror = () => { hd.style.display = 'none'; }; hd.src = o.head; hd.style.display = 'block'; } else hd.style.display = 'none';
+    $('shRows').innerHTML = (o.rows || []).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span class="val w">${esc(v)}</span></div>`).join('');
+    $('shRows').style.display = o.rows ? '' : 'none';
+    const ok = $('shOk'); ok.textContent = o.ok; ok.disabled = false; ok.className = 'btn' + (o.danger ? ' danger' : '');
+    $('shNo').disabled = false;
+    askKeep = !!o.keep; askBusy = o.busy || ''; askRes = res;
+    [...$('sheetPanel').children].forEach((c, i) => c.style.setProperty('--k', i));
+    $('sheet').classList.add('open'); document.body.style.overflow = 'hidden'; tap();
+  });
+}
+function sheetAnswer(v) {
+  const r = askRes; if (!r) return; askRes = null;
+  if (v && askKeep) { $('shOk').disabled = true; $('shNo').disabled = true; $('shOk').textContent = askBusy; } else sheetClose();
+  r(v);
+}
+function sheetClose() { $('sheet').classList.remove('open'); document.body.style.overflow = ''; askRes = null; }
+
+const BACK = { city: () => show('welcome'), nick: () => openCities(), nope: () => show('nick'), roles: () => show('nick'), admin: () => adminBack() };
+let curScreen = null;
+function setBack(fn) {
+  if (!tg || !tg.BackButton) return;
+  if (bbH) tg.BackButton.offClick(bbH);
+  bbH = fn ? () => ($('sheet').classList.contains('open') ? sheetAnswer(false) : fn()) : null;
+  if (bbH) { tg.BackButton.onClick(bbH); tg.BackButton.show(); } else tg.BackButton.hide();
+}
+function show(id) {
+  const nx = $(id), pv = document.querySelector('.screen.active');
+  document.querySelectorAll('.screen.out').forEach(s => s.classList.remove('out'));
+  if (pv && pv !== nx) {
+    clearTimeout(pv._t); pv.style.setProperty('--sy', scrollY + 'px');
+    pv.classList.remove('active', 'first'); pv.classList.add('out');
+    pv._t = setTimeout(() => pv.classList.remove('out'), 800);
+  }
+  clearTimeout(nx._t);
+  nx.classList.remove('out', 'first'); nx.classList.add('active');
+  if (!pv) nx.classList.add('first');
+  const d = Scene.go(id);
+  [pv, nx].forEach(s => { if (s) { s.style.setProperty('--dx', d.dx); s.style.setProperty('--dy', d.dy); } });
+  if (id === 'nick') resetNick();
+  curScreen = id; clearInterval(timer); window.scrollTo(0, 0); setBack(BACK[id] || null);
+  nx.querySelectorAll('[data-sr]').forEach(sr);
+}
+
+async function getClaims() { const r = await fetch(DB + '/claims.json'); return (await r.json()) || {}; }
+async function getBans() { const r = await fetch(DB + '/bans.json'); return (await r.json()) || {}; }
+async function getSettings() { const r = await fetch(DB + '/settings.json'); return (await r.json()) || {}; }
+const myClaim = cl => Object.entries(cl).find(([, v]) => v.userId === u.id);
+async function isBanned() { if (isAdmin) return false; const r = await fetch(`${DB}/bans/${u.id}.json`); if (!r.ok) throw new Error('db'); return (await r.json()) !== null; }
+
+async function closedReason() { if (isAdmin) return null; const s = await getSettings(); return s.wipe ? 'wipe' : s.maintenance ? 'maint' : null; }
+function showClosed(why) {
+  $('clT').textContent = why === 'wipe' ? 'Идёт вайп' : 'Технические работы';
+  $('clP').textContent = why === 'wipe' ? 'Регистрация откроется, когда вайп закончится. Загляни чуть позже.' : 'Регистрация временно недоступна. Мы скоро вернёмся, загляни чуть позже.';
+  show('closed');
+  timer = setInterval(async () => { try { if (!await closedReason()) { clearInterval(timer); init(); } } catch (e) {} }, 10000);
+}
+
+async function putIfNull(path, data) {
+  const url = `${DB}/${path}.json`;
+  const g = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+  const etag = g.headers.get('ETag');
+  if ((await g.json()) !== null) return false;
+  const p = await fetch(url, { method: 'PUT', headers: etag ? { 'if-match': etag } : {}, body: JSON.stringify(data) });
+  return p.ok;
+}
+
+async function init() {
+  if (isAdmin) $('adminBtn').style.display = 'block';
+  try {
+    if (await isBanned()) return show('banned');
+    const m = myClaim(await getClaims()); if (m) return showProfile(m[0], m[1]);
+    const why = await closedReason(); if (why) return showClosed(why);
+  } catch (e) {}
+  show('welcome');
+}
+
+async function openCities() {
+  try { const why = await closedReason(); if (why) return showClosed(why); } catch (e) {}
+  show('city');
+  $('cityList').innerHTML = '<div class="empty">Загрузка...</div>';
+  let cl; try { cl = await getClaims(); } catch (e) { $('cityList').innerHTML = '<div class="empty">Ошибка соединения</div>'; return; }
+  $('cityList').innerHTML = '';
+  CITIES.forEach(c => {
+    const free = c.roles.filter(r => !cl[K(c, r)]).length;
+    const sub = !c.roles.length ? 'Скоро откроется' : free ? 'Свободно ролей: ' + free + ' из ' + c.roles.length : 'Свободных ролей нет';
+    const d = document.createElement('div'); d.className = 'row tap' + (free ? '' : ' off');
+    d.innerHTML = `<div class="t"><b>${esc(c.name)}</b><small>${sub}</small></div>${free ? '<span class="xp">0</span>' : ''}<span class="chev"></span>`;
+    d.onclick = () => { tap(); city = c; $('nickSub').textContent = c.name; show('nick'); setTimeout(() => $('nickIn').focus(), 450); };
+    $('cityList').appendChild(sr(d));
+    if (free) countTo(d.querySelector('.xp'), free, 1100);
+  });
+}
+
+const jget = async (url, ms = 4000, headers) => {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal, headers }); return [r.status, await r.json().catch(() => null)]; } finally { clearTimeout(tm); }
+};
+const viaProxy = async url => {
+  const [, w] = await jget('https://api.allorigins.win/get?url=' + encodeURIComponent(url), 5000);
+  let j = null; try { j = JSON.parse(w.contents); } catch (e) {}
+  return [w.status && w.status.http_code || 0, j];
+};
+const MN = 'Major Nelson', ctl = {};
+async function ask(svc, mk, n, dbg, h) {
+  const note = (s, j) => { dbg[svc] = s + (j ? ' ' + JSON.stringify(j).slice(0, 90) : ''); };
+  dbg[svc] = 'ждём ответ…';
+  try { const r = await jget(mk(n), 4000, h); note(r[0], r[1]); return r; } catch (e) {}
+  if (!ctl[svc] || Date.now() - ctl[svc].t > 60000) ctl[svc] = { t: Date.now(), p: jget(mk(MN), 4000, h).then(r => r[0] === 200 && !!r[1], () => false) };
+  if (await ctl[svc].p) { dbg[svc] = 'ответ без доступа (сервис жив)'; return [404, null]; }
+  if (h) { dbg[svc] = 'недоступен '; throw new Error('no-access'); }
+  try { const r = await viaProxy(mk(n)); note('прокси ' + r[0], r[1]); return r; } catch (e) { dbg[svc] = 'недоступен'; throw e; }
+}
+let lastDbg = {}, busy = false;
+const rateLimited = (s, j) => s === 429 || !!(j && /rate.?limit/i.test(j.code + ' ' + j.message));
+const geyser = (n, d) => ask('Geyser', x => 'https://api.geysermc.org/v2/xbox/xuid/' + encodeURIComponent(x), n, d)
+  .then(([s, j]) => s === 200 && j ? (j.xuid ? { name: n } : 'weak') : s === 404 || (s === 503 && /unable to find/i.test(String(j && j.message))) ? 'weak' : null);
+async function playerdb(n, d) {
+  for (let k = 0; k < 3; k++) {
+    const [s, j] = await ask('PlayerDB', x => 'https://playerdb.co/api/player/xbox/' + encodeURIComponent(x), n, d), p = j && j.data && j.data.player;
+    if (p && p.id) return { name: p.username || n };
+    if (s === 404 || (j && j.success === false && /not.?found|no.?player|invalid/i.test(j.code + ' ' + j.message))) return 'no';
+    if (!rateLimited(s, j)) return null;
+    busy = true; if (k < 2) await sleep(1500 * (k + 1));
+  }
+  return null;
+}
+const mcprofile = (n, d) => ask('mcprofile', x => 'https://mcprofile.io/api/v1/bedrock/gamertag/' + encodeURIComponent(x), n, d)
+  .then(([s, j]) => j && j.xuid ? { name: j.gamertag || n } : s === 404 ? 'weak' : null);
+const mcapi = (n, d) => ask('mc-api', x => 'https://mc-api.io/uuid/' + encodeURIComponent(x) + '/BEDROCK', n, d)
+  .then(([s, j]) => s === 200 && j && (j.xuid || j.uuid) ? { name: n } : s === 404 ? 'weak' : null);
+const xbl = (n, d) => ask('OpenXBL', x => 'https://api.xbl.io/v2/player/gamertag/' + encodeURIComponent(x), n, d, { 'X-Authorization': C.XBL_KEY })
+  .then(([s, j]) => {
+    const q = n.toLowerCase().replace(/_/g, ' '); let nm = '', id = false, empty = false;
+    (function walk(o, k) {
+      if (Array.isArray(o) && !o.length && /^(profileUsers|people)$/.test(k)) empty = true;
+      if (o && typeof o === 'object') return Object.entries(o).forEach(([a, b]) => walk(b, a));
+      if (typeof o === 'string' && o.toLowerCase() === q) nm = nm || o;
+      if (/^(xuid|id)$/i.test(k) && /^\d{12,17}$/.test(String(o))) id = true;
+    })(j, '');
+    if (s === 200 && nm && id) return { name: nm };
+    if (s === 404) return j ? 'no' : 'weak';
+    return s === 200 && empty ? 'no' : null;
+  });
+const nickKey = n => n.toLowerCase().replace(/_/g, ' ');
+let okNicks = {}; try { okNicks = JSON.parse(localStorage.getItem('okNicks') || '{}'); } catch (e) {}
+const remember = (n, name) => { okNicks[nickKey(n)] = { n: name, t: Date.now() }; try { localStorage.setItem('okNicks', JSON.stringify(okNicks)); } catch (e) {} };
+const variants = n => [...new Set([n, n.replace(/_/g, ' ')])];
+function lookup(n) {
+  const hit = okNicks[nickKey(n)];
+  if (hit && Date.now() - hit.t < 30 * 864e5) return Promise.resolve({ name: hit.n });
+  const vs = variants(n), dbg = lastDbg = {}; busy = false;
+  const run = f => Promise.all(vs.map(x => f(x, dbg).catch(() => null))).then(rs => rs.find(r => r && r.name) || (rs.every(r => r === 'no') ? 'no' : rs.every(r => r === 'no' || r === 'weak') ? 'weak' : null));
+  const g = run(geyser);
+  const jobs = [g, Promise.race([g, sleep(1500)]).then(r => r && r.name ? r : run(playerdb)), run(mcprofile), run(mcapi)];
+  if (C.XBL_KEY) jobs.push(run(xbl));
+  return new Promise(res => {
+    let left = jobs.length, no = 0, weak = 0, fin = false, t1;
+    const last = () => no ? null : weak ? 'weak' : undefined;
+    const end = v => { if (!fin) { fin = true; clearTimeout(dl); clearTimeout(t1); res(v); } };
+    const dl = setTimeout(() => end(last()), 12000);
+    jobs.forEach(job => job.then(r => {
+      if (r && r.name) { if (!fin) remember(n, r.name); return end(r); }
+      if (r === 'no' && !no++) t1 = setTimeout(() => end(null), 1500);
+      if (r === 'weak') weak++;
+      if (!--left) end(last());
+    }));
+  });
+}
+
+const ICON = { load: '<i class="sp"></i>', good: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', bad: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+const TITLE = { none: 'Игрока нет', used: 'Ник занят', net: 'Не удалось проверить' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let chk = false;
+function setBtn(k, t) { const b = $('nickBtn'); b.className = 'btn rv' + (k ? ' ' + k : ''); b.innerHTML = (ICON[k] || '') + '<span>' + t + '</span>'; }
+function resetNick() { chk = false; setBtn('', 'Продолжить'); $('nickErr').textContent = ''; }
+
+let skipVal = '', nickUv = false;
+function showNope(kind, v) {
+  const soft = kind === 'net';
+  $('nope').classList.toggle('warn', soft);
+  $('npIc').innerHTML = soft ? '<path d="M12 6.5v7M12 17.5v.5"/>' : '<path d="M7 7l10 10M17 7L7 17"/>';
+  $('npT').textContent = TITLE[kind];
+  $('npP').textContent = { none: `Ник «${v}» не найден среди игроков Bedrock (Xbox). Проверь написание.`, used: `Ник «${v}» уже использует другой игрок. Введи другой ник.`, net: busy ? 'Сервис проверки сейчас перегружен (лимит запросов Xbox). Подожди несколько секунд и попробуй ещё раз.Проверь интернет и попробуй ещё раз.' }[kind];
+  $('npBtn').textContent = kind === 'net' ? 'Попробовать снова' : 'Ввести другой ник';
+  skipVal = v;
+  $('npSkip').style.display = C.ALLOW_UNVERIFIED !== false && (kind === 'none' || soft) ? '' : 'none';
+  $('npD').textContent = isAdmin && kind !== 'used' ? 'Диагностика: ' + (Object.entries(lastDbg).map(([k, v]) => k + ' ' + v).join(' · ') || '—') : '';
+  show('nope');
+}
+async function skipNick() {
+  tap(); nickUv = true;
+  try { const why = await closedReason(); if (why) return showClosed(why); } catch (e) {}
+  nick = skipVal; openRoles();
+}
+function retryNick() { tap(); show('nick'); setTimeout(() => { const i = $('nickIn'); i.focus(); i.select(); }, 450); }
+
+$('nickIn').addEventListener('input', () => { const e = $('nickErr'); e.textContent = ''; e.className = 'err'; });
+$('nickIn').addEventListener('keydown', e => { if (e.key === 'Enter') checkNick(); });
+
+async function checkNick() {
+  if (chk) return;
+  const v = $('nickIn').value.trim().replace(/\s+/g, ' ');
+  if (!NICK_RE.test(v)) {
+    const f = $('nickField'), e = $('nickErr');
+    e.textContent = 'Нужно 2–16 символов: латиница, цифры, пробел и _ (можно с #цифрами)'; e.className = 'err'; void e.offsetWidth; e.className = 'err flash';
+    f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    try { tg.HapticFeedback.notificationOccurred('error'); } catch (x) {}
+    return;
+  }
+  chk = true; $('nickIn').blur(); setBtn('load', 'Проверяю ник');
+  let wait = 0; const iv = setInterval(() => { if (busy && !wait++) setBtn('load', 'Сервис занят, повторяю…'); }, 500);
+  let name = v, bad = '';
+  try {
+    const why = await closedReason(); if (why) { resetNick(); return showClosed(why); }
+    const [used, r] = await Promise.all([fetch(`${DB}/nicks/${NK(v)}.json`).then(x => x.json()), C.NICK_CHECK === false ? { name: v } : lookup(v)]);
+    if (used !== null) bad = 'used'; else if (r === null) bad = 'none'; else if (r === 'weak') bad = 'none'; else if (r === undefined) bad = 'net'; else name = r.name;
+  } catch (e) { bad = 'net'; }
+  clearInterval(iv);
+  setBtn(bad ? 'bad' : 'good', bad ? TITLE[bad] : 'Игрок найден');
+  try { tg.HapticFeedback.notificationOccurred(bad ? 'error' : 'success'); } catch (e) {}
+  await sleep(550);
+  if (bad) return showNope(bad, v);
+  nick = name; nickUv = false; openRoles();
+}
+
+async function openRoles() {
+  show('roles');
+  $('rolesSub').textContent = city.name + ' · ' + nick;
+  $('rolesList').innerHTML = '<div class="empty">Загрузка...</div>';
+  let cl; try { cl = await getClaims(); } catch (e) { $('rolesList').innerHTML = '<div class="empty">Ошибка соединения</div>'; return; }
+  const free = city.roles.filter(r => !cl[K(city, r)]);
+  $('rolesList').innerHTML = free.length ? '' : '<div class="empty">В этом городе свободных ролей нет</div>';
+  free.forEach(r => {
+    const d = document.createElement('div'); d.className = 'row tap';
+    d.innerHTML = `<div class="t"><b>${esc(r.name)}</b><small>Свободна</small></div><span class="chev"></span>`;
+    d.onclick = () => pickRole(r);
+    $('rolesList').appendChild(sr(d));
+  });
+}
+
+async function pickRole(r) {
+  const yes = await askSheet({
+    title: 'Подтверждение',
+    text: `Вы уверены, что хотите занять роль «${r.name}»? Потом её сможет снять только администратор.`,
+    head: mcImg(nick), rows: [['Город', city.name], ['Ник', nick], ['Роль', r.name]],
+    ok: 'Да, занять', keep: true, busy: 'Занимаю...'
+  });
+  if (!yes) return;
+  tap();
+  const key = K(city, r), nk = NK(nick);
+  try {
+    if (await isBanned()) return show('banned');
+    const why = await closedReason(); if (why) return showClosed(why);
+    if (!await putIfNull('nicks/' + nk, u.id)) { toast('Ник уже заняли'); show('nick'); return; }
+    const data = { userId: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username || '', mc: nick, time: Date.now(), cityId: city.id, cn: city.name, roleId: r.id, rn: r.name, ...(nickUv ? { uv: 1 } : {}) };
+    if (!await putIfNull('claims/' + key, data)) {
+      await fetch(`${DB}/nicks/${nk}.json`, { method: 'DELETE' });
+      toast('Роль уже занята'); return openRoles();
+    }
+    try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+    const m = myClaim(await getClaims()); m ? showProfile(m[0], m[1], true) : init();
+  } catch (e) { toast('Ошибка соединения'); }
+  finally { sheetClose(); }
+}
+
+const STEVE = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const pal = { h: '#3a2716', H: '#4b3220', s: '#bb8765', w: '#fff', i: '#3d3a9e', n: '#8a5638', m: '#5e3524', b: '#4d2f1f' };
+  ['hHhhHhhH', 'HhhHhhHh', 'HhsssshH', 'ssssssss', 'swissiws', 'sssnnsss', 'ssbmmbss', 'sssbbsss']
+    .forEach((r, y) => [...r].forEach((k, x) => { g.fillStyle = pal[k]; g.fillRect(x * 8, y * 8, 8, 8); }));
+  return c.toDataURL();
+})();
+function roleAvatar(d) {
+  const c = CITIES.find(x => x.id === d.cityId), r = c && c.roles.find(x => x.id === d.roleId);
+  const im = document.createElement('img'); im.className = 'pava'; im.alt = '';
+  im.onerror = () => { im.onerror = null; im.classList.add('px'); im.src = STEVE; };
+  im.src = (r && r.img) || (C.ROLE_IMG_DIR || 'assets/roles/') + d.roleId + '.png';
+  return im;
+}
+
+function showProfile(key, d, fresh) {
+  $('pAvWrap').innerHTML = ''; $('pAvWrap').appendChild(roleAvatar(d));
+  $('pName').textContent = d.name || '?';
+  $('pUser').textContent = d.username ? '@' + d.username : '';
+  $('pNick').textContent = d.mc || '—';
+  const h = $('pHead'); h.style.display = d.mc ? 'block' : 'none';
+  if (d.mc) { h.src = mcImg(d.mc); h.onerror = () => { h.style.display = 'none'; }; }
+  $('pRole').textContent = d.rn || key;
+  $('pCity').textContent = d.cn || '—';
+  $('pDate').textContent = fmt(d.time);
+  $('pId').textContent = d.userId;
+  show('profile');
+  if (fresh) setTimeout(burst, 350);
+  timer = setInterval(async () => {
+    try { if (!myClaim(await getClaims())) { clearInterval(timer); nick = ''; $('nickIn').value = ''; toast('Твоя роль снята'); init(); } } catch (e) {}
+  }, 8000);
+}
+
+let adminFresh = true;
+function openAdmin() {
+  adminFresh = true;
+  ['sBusy', 'sFree', 'sBan'].forEach(i => { $(i).dataset.v = 0; $(i).textContent = 0; });
+  $('sBar').style.width = '0';
+  show('admin'); loadAdmin(); timer = setInterval(loadAdmin, 10000);
+}
+function adminBack() { clearInterval(timer); init(); }
+
+function paintModes() {
+  [['maintenance', 'swM', 'mmSub'], ['wipe', 'swW', 'mwSub']].forEach(([k, sw, sub]) => {
+    $(sw).classList.toggle('on', !!modes[k]);
+    $(sub).textContent = modes[k] ? 'Включено · регистрация закрыта' : 'Выключено';
+  });
+}
+async function toggleMode(k) {
+  tap(); const v = !modes[k]; modes[k] = v; paintModes();
+  try {
+    const r = await fetch(`${DB}/settings.json`, { method: 'PATCH', body: JSON.stringify({ [k]: v }) });
+    if (!r.ok) throw 0;
+    toast(modes.maintenance || modes.wipe ? 'Регистрация закрыта' : 'Регистрация открыта');
+  } catch (e) { modes[k] = !v; paintModes(); toast('Не удалось сохранить'); }
+}
+
+async function removeClaim(key, d) {
+  await fetch(`${DB}/claims/${key}.json`, { method: 'DELETE' });
+  if (d.mc) await fetch(`${DB}/nicks/${NK(d.mc)}.json`, { method: 'DELETE' });
+}
+async function banUser(key, d) {
+  if (!await askSheet({ title: 'Забанить игрока?', text: `${d.name} потеряет роль и ник, а доступ к регистрации будет закрыт.`, ok: 'Забанить', danger: true })) return;
+  try {
+    const r = await fetch(`${DB}/bans/${d.userId}.json`, { method: 'PUT', body: JSON.stringify({ name: d.name, username: d.username || '', mc: d.mc || '', time: Date.now() }) });
+    if (!r.ok) throw new Error('db');
+    await removeClaim(key, d); toast('Игрок забанен'); loadAdmin();
+  } catch (e) { toast('Не удалось забанить'); }
+}
+
+function blk(key, d, title) {
+  const el = document.createElement('div'); el.className = 'blk';
+  const who = d ? esc(d.name) + (d.username ? ' · @' + esc(d.username) : '') + (d.mc ? '<br>Minecraft: ' + esc(d.mc) : '') : 'Никого нет';
+  el.innerHTML = `<div class="row">${av(d && d.mc)}<div class="t"><b>${esc(title)}</b><small>${who}</small></div><span class="st ${d ? '' : 'free'}">${d ? 'Занята' : 'Свободна'}</span></div>`;
+  if (d) {
+    const a = document.createElement('div'); a.className = 'acts';
+    const rm = document.createElement('button'); rm.textContent = 'Убрать с роли';
+    rm.onclick = async () => {
+      if (!await askSheet({ title: 'Убрать с роли?', text: `${d.name} потеряет роль «${title}», а ник Minecraft освободится. Игроку придётся зарегистрироваться заново.`, ok: 'Убрать', danger: true })) return;
+      await removeClaim(key, d); toast('Роль и ник освобождены'); loadAdmin();
+    };
+    a.appendChild(rm);
+    if (!C.ADMIN_IDS.includes(d.userId)) { const bn = document.createElement('button'); bn.className = 'r'; bn.textContent = 'Забанить'; bn.onclick = () => banUser(key, d); a.appendChild(bn); }
+    el.appendChild(a);
+  }
+  return sr(el);
+}
+
+async function loadAdmin() {
+  let cl, bans, st; try { [cl, bans, st] = await Promise.all([getClaims(), getBans(), getSettings()]); } catch (e) { return toast('Ошибка соединения'); }
+  anim = adminFresh; adminFresh = false;
+  modes = { maintenance: !!st.maintenance, wipe: !!st.wipe }; paintModes();
+  const known = new Set(); let total = 0;
+  $('aCities').innerHTML = '';
+  const addSec = (name, items) => {
+    const s = document.createElement('div'); s.className = 'sec'; s.textContent = name; sr(s);
+    const l = document.createElement('div'); l.className = 'list';
+    if (!items.length) l.innerHTML = '<div class="empty">Ролей пока нет</div>'; else items.forEach(i => l.appendChild(i));
+    $('aCities').append(s, l);
+  };
+  CITIES.forEach(c => addSec(c.name, c.roles.map(r => { const k = K(c, r); known.add(k); total++; return blk(k, cl[k], r.name); })));
+  const orph = Object.keys(cl).filter(k => !known.has(k));
+  if (orph.length) addSec('Прочее', orph.map(k => { total++; return blk(k, cl[k], (cl[k].cn ? cl[k].cn + ' · ' : '') + (cl[k].rn || k)); }));
+  const busy = Object.keys(cl).length;
+  countTo($('sBusy'), busy); countTo($('sFree'), Math.max(0, total - busy)); countTo($('sBan'), Object.keys(bans).length);
+  $('sBar').style.width = total ? (busy / total * 100) + '%' : '0';
+  $('sTxt').textContent = 'Занято ' + busy + ' из ' + total + ' ролей';
+  $('aUpd').textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  const rec = Object.entries(cl).sort((a, b) => b[1].time - a[1].time);
+  $('aRecent').innerHTML = rec.length ? '' : '<div class="empty">Пока никто не регистрировался</div>';
+  rec.forEach(([k, d]) => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `${av(d.mc)}<div class="t"><b>${esc(d.name)}</b><small>${esc(d.rn || k)}${d.cn ? ' · ' + esc(d.cn) : ''}${d.uv ? ' · ник не проверен' : ''}<br>${fmt(d.time)} (${ago(d.time)})</small></div>`;
+    $('aRecent').appendChild(sr(r));
+  });
+
+  const bl = Object.entries(bans);
+  $('aBans').innerHTML = bl.length ? '' : '<div class="empty">Бан-лист пуст</div>';
+  bl.forEach(([id, b]) => {
+    const el = document.createElement('div'); el.className = 'blk';
+    el.innerHTML = `<div class="row">${av(b.mc)}<div class="t"><b>${esc(b.name)}</b><small>${b.username ? '@' + esc(b.username) + ' · ' : ''}${b.mc ? 'MC: ' + esc(b.mc) + ' · ' : ''}ID ${esc(id)}<br>${fmt(b.time)}</small></div></div>`;
+    const a = document.createElement('div'); a.className = 'acts';
+    const ub = document.createElement('button'); ub.textContent = 'Разбанить';
+    ub.onclick = async () => { try { const r = await fetch(`${DB}/bans/${id}.json`, { method: 'DELETE' }); if (!r.ok) throw 0; toast('Игрок разбанен'); loadAdmin(); } catch (e) { toast('Не удалось разбанить'); } };
+    a.appendChild(ub); el.appendChild(a); $('aBans').appendChild(sr(el));
+  });
+  anim = true;
+}
+
+init();
+</script>
+</body>
+</html>
